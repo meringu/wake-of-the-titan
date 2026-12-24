@@ -36,6 +36,7 @@ Needs [Rust](https://rustup.rs) and [Trunk](https://trunkrs.dev).
 trunk serve                          # play it at localhost:8080
 cargo test -p sim -- --nocapture     # rules, bots, balance and lost connections
 trunk build && node tests/touch.cjs  # thumb controls, needs Playwright
+node tests/loading.cjs               # starts however slowly each file arrives; try it on a release build too
 node tests/rooms.cjs local           # a match between two pages
 node tests/rooms.cjs real            # the same through the public relays
 ```

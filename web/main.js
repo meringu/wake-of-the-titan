@@ -438,5 +438,5 @@ async function ready() {
   // A reload during a match goes back to it. The others know this phone by its token.
   if (code.length === 5) await room(code, false);
 }
-if (window.wasmBindings) ready();
+if (window.gameLoaded) ready();
 else addEventListener("TrunkApplicationStarted", ready, { once: true });

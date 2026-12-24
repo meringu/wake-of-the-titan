@@ -8,7 +8,8 @@ export default function () {
       bar.value = Math.min(current / (total || 15_000_000), 1);
     },
     onComplete: () => bar.removeAttribute("value"),
-    onSuccess: () => {},
+    // window.wasmBindings is there before the game can be called, so main.js looks at this instead.
+    onSuccess: () => (window.gameLoaded = true),
     onFailure: (e) => {
       bar.hidden = true;
       document.getElementById("trouble").textContent =
