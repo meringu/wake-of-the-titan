@@ -17,6 +17,9 @@ jobs:
       - run: rustup show
       - run: wget -qO- https://github.com/trunk-rs/trunk/releases/download/v0.22.3/trunk-x86_64-unknown-linux-gnu.tar.gz | tar -xzf-
       - run: ./trunk build --release --public-url ./
+      # The very files about to be published, each arriving late in turn.
+      - run: npm install --no-save playwright@1.66.0 && npx playwright install --with-deps chromium
+      - run: node tests/loading.cjs dist
       - uses: crazy-max/ghaction-github-pages@v5
         with:
           target_branch: gh-pages
