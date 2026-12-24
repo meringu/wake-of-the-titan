@@ -1,3 +1,9 @@
+@font-face {
+  font-family: "Lilita One";
+  src: url("fonts/lilita-one.woff2") format("woff2");
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   --ink: #1b1226;
@@ -196,10 +202,15 @@ header {
 }
 
 h1 {
-  font-size: clamp(2rem, 11vw, 3.2rem);
-  font-weight: 900;
-  letter-spacing: -0.03em;
-  text-shadow: 0 2px 18px #2b0f2a99;
+  font: 400 clamp(1.4rem, 7vw, 2rem)/0.95 "Lilita One", ui-rounded, system-ui, sans-serif;
+  text-shadow: 0 0.08em 0 #54243f, 0 0.14em 0.4em #0008;
+}
+
+h1 b {
+  display: block;
+  font-size: 2em;
+  font-weight: 400;
+  color: #ffd27a;
 }
 
 .panel {

@@ -1,7 +1,7 @@
-# Mini Moba
+# Shove the Tortoise
 
-Two against two on a small island, about four minutes a match, made for phones. Push the beast into the other team's
-crystal. Play at https://mini-moba.henare.dev, with bots or with friends.
+Two against two on a small island, about four minutes a match, made for phones. Push the tortoise into the other team's
+crystal. Play at https://shove-the-tortoise.henare.dev, with bots or with friends.
 
 - **One thumb.** Drag to walk, let go to attack, flick or tap to use the skill, gold button for the ultimate. On a
   computer: WASD, click or Space, E, and 1 to 3 for upgrades.

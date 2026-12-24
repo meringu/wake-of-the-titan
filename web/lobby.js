@@ -10,15 +10,15 @@ export const cleanCode = (s) => s.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 
 
 /** The same person after reloading the page, but not in a second tab. */
 function token() {
-  let t = sessionStorage.getItem("mini-moba/me");
-  if (!t) sessionStorage.setItem("mini-moba/me", (t = crypto.randomUUID()));
+  let t = sessionStorage.getItem("shove-the-tortoise/me");
+  if (!t) sessionStorage.setItem("shove-the-tortoise/me", (t = crypto.randomUUID()));
   return t;
 }
 
 /** For tests: tabs of one browser, without the internet. */
 function localRoom(code) {
   const me = crypto.randomUUID();
-  const channel = new BroadcastChannel("mini-moba/" + code);
+  const channel = new BroadcastChannel("shove-the-tortoise/" + code);
   const known = new Set();
   let onJoin, onLeave;
   const handlers = {};
@@ -51,7 +51,7 @@ function localRoom(code) {
 async function realRoom(code) {
   const { joinRoom, getRelaySockets } = await import("./vendor/net.js");
   const room = joinRoom(
-    { appId: "mini-moba.henare.dev/1", password: "mini-moba-" + code, identity: "none", relayConfig: { redundancy: 7 } },
+    { appId: "shove-the-tortoise.henare.dev/1", password: "shove-the-tortoise-" + code, identity: "none", relayConfig: { redundancy: 7 } },
     code,
   );
   return {
@@ -102,7 +102,7 @@ export class Lobby {
     });
     lobby.room.onLeave((id) => lobby.gone(id));
     // Whoever opened the room and then reloaded the page finds nobody: open it again.
-    if (!hosting && sessionStorage.getItem("mini-moba/room") === code) {
+    if (!hosting && sessionStorage.getItem("shove-the-tortoise/room") === code) {
       setTimeout(() => {
         if (lobby.peers.size || lobby.table.host || lobby.closed) return;
         lobby.hosting = true;
@@ -110,7 +110,7 @@ export class Lobby {
         lobby.seat(lobby.me);
       }, 7000);
     }
-    sessionStorage.setItem("mini-moba/room", code);
+    sessionStorage.setItem("shove-the-tortoise/room", code);
     return lobby;
   }
 

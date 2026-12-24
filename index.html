@@ -5,8 +5,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
   <meta name="theme-color" content="#1b1226">
-  <meta name="description" content="A two against two game for phones, about four minutes a match. Push the beast into the other team's crystal.">
-  <title>Mini Moba</title>
+  <meta name="description" content="A two against two game for phones, about four minutes a match. Push the tortoise into the other team's crystal.">
+  <meta property="og:title" content="Shove the Tortoise">
+  <meta property="og:description" content="A two against two game for phones, about four minutes a match.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://shove-the-tortoise.henare.dev/">
+  <meta property="og:image" content="https://shove-the-tortoise.henare.dev/web/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Shove the Tortoise</title>
   <link rel="manifest" href="web/manifest.webmanifest">
   <link rel="icon" href="web/icon.svg">
   <link rel="apple-touch-icon" href="web/icon-180.png">
@@ -21,14 +27,14 @@
   <div id="stick" aria-hidden="true"><i></i></div>
 
   <section id="loading" class="screen">
-    <h1>Mini Moba</h1>
+    <h1>Shove the <b>Tortoise</b></h1>
     <progress id="progress" max="1" value="0" aria-label="Loading"></progress>
     <p id="trouble" role="alert"></p>
   </section>
 
   <main id="menu" class="screen" hidden>
     <header>
-      <h1>Mini Moba</h1>
+      <h1>Shove the <b>Tortoise</b></h1>
       <button class="round mute" type="button" aria-label="Sound"></button>
     </header>
     <div class="grow"></div>
@@ -85,7 +91,7 @@
       <div id="ours"></div>
       <div id="middle">
         <output id="clock"></output>
-        <div id="track" role="img" aria-label="Where the beast is"><i id="beast"></i></div>
+        <div id="track" role="img" aria-label="Where the tortoise is"><i id="beast"></i></div>
         <p id="push"></p>
       </div>
       <div id="theirs"></div>
@@ -145,7 +151,7 @@
 
   <dialog id="how-dialog" closedby="any" aria-labelledby="how-title">
     <h2 id="how-title">How to play</h2>
-    <p>Stand close to the beast to push it. The team with more heroes and helpers around it pushes harder. Get it to the
+    <p>Stand close to the tortoise to push it. The team with more heroes and helpers around it pushes harder. Get it to the
       other team's crystal, or have it on their half when the four minutes are over.</p>
     <dl>
       <dt>Drag</dt>

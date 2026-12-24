@@ -1,9 +1,9 @@
-// Plays a match between browser pages: node tests/rooms.cjs [local|real]
+// Plays a match between browser pages: node tests/rooms.cjs [local|real] [dist]
 // Needs `trunk build` first, and Playwright. "real" connects through the public relays, as phones do.
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path"), assert = require("assert");
 const real = process.argv[2] === "real";
-const dist = path.join(__dirname, "../dist");
+const dist = process.argv[3] ?? path.join(__dirname, "../dist");
 const TYPES = { js: "text/javascript", html: "text/html", wasm: "application/wasm", css: "text/css", svg: "image/svg+xml" };
 const server = http.createServer((q, s) => {
   const f = q.url.split("?")[0];
@@ -13,7 +13,7 @@ const server = http.createServer((q, s) => {
   });
 }).listen(0);
 const launch = () => chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-const hud = (p) => p.evaluate(() => window.miniMoba);
+const hud = (p) => p.evaluate(() => window.tortoise);
 const until = (p, what, f, ms = 40_000) => p.waitForFunction(f, null, { timeout: ms }).catch(() => assert.fail("never happened: " + what));
 
 (async () => {
@@ -41,7 +41,7 @@ const until = (p, what, f, ms = 40_000) => p.waitForFunction(f, null, { timeout:
   await guest.click("#room-heroes input[value=Gale]");
   await until(host, "the guest's hero", () => document.getElementById("seats").textContent.includes("Gale"));
   await host.click("#start");
-  for (const p of pages) await until(p, "a running match", () => window.miniMoba.tick > 160);
+  for (const p of pages) await until(p, "a running match", () => window.tortoise.tick > 160);
   let [a, b] = [await hud(host), await hud(guest)];
   assert(a.leader && !b.leader && a.me !== b.me && b.heroes[b.me].kind === "Gale");
   assert(Math.abs(a.tick - b.tick) < 25, `ticks ${a.tick} and ${b.tick}`);
@@ -49,14 +49,14 @@ const until = (p, what, f, ms = 40_000) => p.waitForFunction(f, null, { timeout:
   console.log("in step at", a.tick, b.tick);
 
   await guest.reload();
-  await until(guest, "the match again after a reload", () => window.miniMoba?.playing && window.miniMoba.tick > 200 && !window.miniMoba.waiting);
-  await until(host, "the guest as a person again", () => window.miniMoba.heroes.filter((h) => h.person).length === 2);
+  await until(guest, "the match again after a reload", () => window.tortoise?.playing && window.tortoise.tick > 200 && !window.tortoise.waiting);
+  await until(host, "the guest as a person again", () => window.tortoise.heroes.filter((h) => h.person).length === 2);
   [a, b] = [await hud(host), await hud(guest)];
   assert(Math.abs(a.tick - b.tick) < 40 && a.leader && !b.leader, `after the reload: ${a.tick} and ${b.tick}`);
   console.log("back after a reload at", a.tick, b.tick);
 
   await host.close({ runBeforeUnload: false });
-  await until(guest, "the guest leading", () => window.miniMoba.leader && window.miniMoba.heroes.filter((h) => h.person).length === 1);
+  await until(guest, "the guest leading", () => window.tortoise.leader && window.tortoise.heroes.filter((h) => h.person).length === 1);
   const from = (await hud(guest)).tick;
   await guest.waitForTimeout(1500);
   b = await hud(guest);
