@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
+  <meta name="theme-color" content="#1b1226">
+  <meta name="description" content="A two against two game for phones, about four minutes a match. Push the Titan into the other team's crystal.">
+  <meta property="og:title" content="Wake of the Titan">
+  <meta property="og:description" content="A two against two game for phones, about four minutes a match.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://wake-of-the-titan.henare.dev/">
+  <meta property="og:image" content="https://wake-of-the-titan.henare.dev/web/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Wake of the Titan</title>
+  <link rel="manifest" href="web/manifest.webmanifest">
+  <link rel="icon" href="web/icon.svg">
+  <link rel="apple-touch-icon" href="web/icon-180.png">
+  <link rel="stylesheet" href="web/style.css">
+  
+<script type="module">
+async function __trunkInitializer(init, source, sourceSize, initializer, initWithObject, compressAlgorithm) {
+  if (initializer === undefined) {
+    return await init(initWithObject ? { module_or_path: source } : source);
+  }
+
+  const {
+    onStart, onProgress, onComplete, onSuccess, onFailure
+  } = initializer;
+
+  onStart?.();
+
+  const response = fetch(source)
+      .then((response) => {
+        const headers = response.headers;
+        const status = response.status;
+        const statusText = response.statusText;
+
+        const total = sourceSize;
+        let current = 0;
+
+        let reader = undefined;
+        if (compressAlgorithm) {
+          reader = response.body.pipeThrough(new DecompressionStream(compressAlgorithm)).getReader();
+        } else {
+          reader = response.body.getReader();
+        }
+
+        const stream = new ReadableStream({
+          start(controller) {
+            function push() {
+              reader.read().then(({done, value}) => {
+                if (done) {
+                  // With compression, `current` counts decompressed bytes and is not comparable to `total`.
+                  // Without it, a stream which ended early must not be reported as complete.
+                  if (compressAlgorithm || current >= total) {
+                    onProgress?.({current: total, total});
+                  }
+                  controller.close();
+                  return;
+                }
+
+                current += value.byteLength;
+                onProgress?.({current, total});
+                controller.enqueue(value);
+                push();
+              }, (error) => controller.error(error));
+            }
+
+            push();
+          },
+        });
+
+        return {
+          stream, init: {
+            headers, status, statusText
+          }
+        };
+      })
+      .then(({stream, init}) =>
+          new Response(stream, init),
+      );
+
+  return init(initWithObject ? { module_or_path: response } : response)
+      .then((value) => {
+        onComplete?.();
+        onSuccess?.(value);
+        return value;
+      }, (reason) => {
+        onComplete?.();
+        onFailure?.(reason);
+        return reason;
+      });
+}
+
+
+import init, * as bindings from './wake-of-the-titan-69e301fde1f07967.js';
+import initializer from './loading-622822585f589d31.js';
+
+window.wasmBindings = bindings;
+
+let wasm;
+try {
+    wasm = await __trunkInitializer(init, './wake-of-the-titan-2659edbb7efefe70_bg.wasm', 44064090, initializer(), true);
+} catch (error) {
+    dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
+    throw error;
+}
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script>
+  
+<link rel="modulepreload" href="./wake-of-the-titan-69e301fde1f07967.js" crossorigin="anonymous" integrity="sha384-treMCfJq5BzoXfiUkFSK1cAkeLF0S6eg1bLjjrCHMNE0W7fh5TwRAHX62PTwZlnN"><link rel="modulepreload" href="./loading-622822585f589d31.js" crossorigin="anonymous" integrity="sha384-Bl9qVuXb1jG3GvGQAC9LuKxY9T9LlrquB0vo6nEarVwzHGLt50+NGHfrfZNmr5yi"><link rel="preload" href="./wake-of-the-titan-2659edbb7efefe70_bg.wasm" crossorigin="anonymous" integrity="sha384-cjdKxUcA9LNU9OGq433mjo1ZPHNgYlQToEj4VPv8nchFdbDdslE/3eLI509O6r45" as="fetch" type="application/wasm"></head>
+
+<body>
+  <div id="stage"><canvas id="game"></canvas></div>
+  <div id="touch"></div>
+  <div id="stick" aria-hidden="true"><i></i></div>
+
+  <section id="loading" class="screen">
+    <h1>Wake of the <b>Titan</b></h1>
+    <progress id="progress" max="1" value="0" aria-label="Loading"></progress>
+    <p id="trouble" role="alert"></p>
+  </section>
+
+  <main id="menu" class="screen" hidden>
+    <header>
+      <h1>Wake of the <b>Titan</b></h1>
+      <button class="round mute" type="button" aria-label="Sound"></button>
+    </header>
+    <div class="grow"></div>
+    <div class="panel">
+      <div id="hero-text" aria-live="polite">
+        <h2></h2>
+        <p class="role"></p>
+        <dl>
+          <dt></dt>
+          <dd></dd>
+          <dt></dt>
+          <dd></dd>
+        </dl>
+      </div>
+      <fieldset id="heroes">
+        <legend class="off">Hero</legend>
+      </fieldset>
+      <div class="row">
+        <button id="solo" class="big" type="button">Play with bots</button>
+        <button id="friends" class="big plain" type="button">Play with friends</button>
+      </div>
+      <button id="how" class="link" type="button">How to play</button>
+    </div>
+  </main>
+
+  <section id="room" class="screen" hidden>
+    <header>
+      <button id="leave" class="round" type="button" aria-label="Leave the room">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <h2>Room <b id="code"></b></h2>
+      <button class="round mute" type="button" aria-label="Sound"></button>
+    </header>
+    <div class="grow"></div>
+    <div class="panel">
+      <div id="invite">
+        <div id="qr" role="img" aria-label="QR code with the link to this room"></div>
+        <div>
+          <p>Friends scan the code, open the link, or type the room's letters.</p>
+          <button id="share" type="button">Share link</button>
+        </div>
+      </div>
+      <p id="net-status" role="status"></p>
+      <div id="seats"></div>
+      <fieldset id="room-heroes">
+        <legend class="off">Hero</legend>
+      </fieldset>
+      <button id="start" class="big" type="button">Start</button>
+    </div>
+  </section>
+
+  <section id="hud" hidden>
+    <div id="top">
+      <div id="ours"></div>
+      <div id="middle">
+        <output id="clock"></output>
+        <div id="track" role="img" aria-label="Where the Titan is"><i id="beast"></i></div>
+        <p id="push"></p>
+      </div>
+      <div id="theirs"></div>
+    </div>
+    <p id="notice" role="status"></p>
+    <div id="feed"></div>
+    <p id="count"></p>
+    <div id="bottom">
+      <div id="offers" hidden></div>
+      <button id="skill" type="button"><svg viewBox="0 0 24 24"></svg><span></span></button>
+      <button id="ult" type="button"><svg viewBox="0 0 24 24"></svg><span></span></button>
+    </div>
+    <button id="quit" class="round" type="button" aria-label="Leave the match">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </section>
+
+  <section id="end" class="screen" hidden>
+    <div class="grow"></div>
+    <div class="panel">
+      <h2></h2>
+      <p class="role"></p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Hero</th>
+            <th scope="col">Takedowns</th>
+            <th scope="col">Downs</th>
+            <th scope="col">Damage</th>
+            <th scope="col">Healing</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="row">
+        <button id="again" class="big" type="button">Play again</button>
+        <button id="done" class="big plain" type="button">Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="join-dialog" closedby="any" aria-labelledby="join-title">
+    <h2 id="join-title">Play with friends</h2>
+    <button id="host" class="big" type="button">Open a new room</button>
+    <form id="join">
+      <label for="join-code">Or type the letters of a friend's room</label>
+      <div class="row">
+        <input id="join-code" name="code" required minlength="5" maxlength="5" pattern="[A-Za-z]{5}" autocomplete="off"
+          autocapitalize="characters" spellcheck="false" placeholder="ABCDE">
+        <button type="submit">Join</button>
+      </div>
+    </form>
+    <p class="small">The phones connect to each other directly, which shows each player's IP address to the others in the
+      room. It works best when everyone is on Wi-Fi.</p>
+    <form method="dialog"><button class="big plain">Close</button></form>
+  </dialog>
+
+  <dialog id="how-dialog" closedby="any" aria-labelledby="how-title">
+    <h2 id="how-title">How to play</h2>
+    <p>Stand close to the Titan to push it. The team with more heroes and helpers around it pushes harder. Get it to the
+      other team's crystal, or have it on their half when the four minutes are over.</p>
+    <dl>
+      <dt>Drag</dt>
+      <dd>Walk</dd>
+      <dt>Let go</dt>
+      <dd>Attack the nearest enemy</dd>
+      <dt>Flick</dt>
+      <dd>Use your skill in that direction</dd>
+      <dt>Tap</dt>
+      <dd>Use your skill on the nearest enemy</dd>
+      <dt>Gold button</dt>
+      <dd>Ultimate, once it is full</dd>
+      <dt>Pink flowers</dt>
+      <dd>Heal you, one each side of the island</dd>
+    </dl>
+    <p class="small keys">Keyboard: WASD to walk, click or Space for the skill, E for the ultimate, 1 to 3 for upgrades.</p>
+    <form method="dialog"><button class="big">Close</button></form>
+  </dialog>
+
+  <dialog id="quit-dialog" closedby="any" aria-labelledby="quit-title">
+    <h2 id="quit-title">Leave the match?</h2>
+    <p>A bot plays on with your hero.</p>
+    <form method="dialog" class="row"><button value="leave" class="big">Leave</button><button class="big plain">Stay</button></form>
+  </dialog>
+
+  <script type="module" src="web/main.js"></script>
+</body>
+
+</html>

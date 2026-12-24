@@ -1,0 +1,14 @@
+{
+  "name": "Wake of the Titan",
+  "short_name": "Titan",
+  "id": "/",
+  "start_url": "../",
+  "scope": "../",
+  "display": "fullscreen",
+  "background_color": "#1b1226",
+  "theme_color": "#1b1226",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
