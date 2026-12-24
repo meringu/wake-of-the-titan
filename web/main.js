@@ -4,7 +4,7 @@ import { Lobby, cleanCode, newCode } from "./lobby.js";
 import * as sound from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
-const KEEP = "shove-the-tortoise/";
+const KEEP = "wake-of-the-titan/";
 const names = Object.keys(HEROES);
 const icon = (d) => `<path d="${d}"/>`;
 
@@ -127,7 +127,7 @@ function drawHud(h) {
   put("rush", h.rush, (v) => $("clock").classList.toggle("rush", v));
   put("beast", Math.round(h.beast * 200), (v) => ($("beast").style.left = `${50 + v / 4}%`));
   const [a, b] = h.push;
-  const push = a > b ? "You are pushing" : b > a ? "They are pushing" : a ? "Even" : "Nobody at the tortoise";
+  const push = a > b ? "You are pushing" : b > a ? "They are pushing" : a ? "Even" : "Nobody at the Titan";
   put("push", push, (v) => {
     $("push").textContent = v;
     $("push").style.color = a > b ? "var(--ours)" : b > a ? "var(--theirs)" : "";
@@ -145,7 +145,7 @@ function drawHud(h) {
     : h.waiting
       ? "Waiting for the other players"
       : h.countdown || (h.left > 232 && !h.overtime)
-        ? "Stand by the tortoise to push it to their crystal"
+        ? "Stand by the Titan to push it to their crystal"
         : "";
   put("notice", notice, (v) => ($("notice").textContent = v));
 
@@ -207,8 +207,8 @@ function ending(h) {
   box.querySelector("h2").textContent = h.won ? "Your team won" : "Their team won";
   const goal = Math.abs(h.beast) >= 1;
   box.querySelector(".role").textContent = goal
-    ? `The tortoise reached ${h.won ? "their" : "your"} crystal with ${Math.floor(h.left / 60)}:${String(h.left % 60).padStart(2, "0")} left.`
-    : `Time ran out with the tortoise on ${h.won ? "their" : "your"} half.`;
+    ? `The Titan reached ${h.won ? "their" : "your"} crystal with ${Math.floor(h.left / 60)}:${String(h.left % 60).padStart(2, "0")} left.`
+    : `Time ran out with the Titan on ${h.won ? "their" : "your"} half.`;
   const rows = h.heroes.map((x, i) => [i, x]).sort(([, x], [, y]) => y.ours - x.ours);
   box.querySelector("tbody").replaceChildren(
     ...rows.map(([i, x]) => {
@@ -350,7 +350,7 @@ $("join").addEventListener("submit", (e) => {
 $("leave").addEventListener("click", leaveRoom);
 $("start").addEventListener("click", () => lobby.start());
 $("share").addEventListener("click", async () => {
-  if (navigator.share) return navigator.share({ title: "Shove the Tortoise", url: location.href }).catch(() => {});
+  if (navigator.share) return navigator.share({ title: "Wake of the Titan", url: location.href }).catch(() => {});
   await navigator.clipboard.writeText(location.href);
   $("share").textContent = "Link copied";
   setTimeout(() => ($("share").textContent = "Share link"), 2000);
@@ -420,7 +420,7 @@ function tick() {
   if (view === "hud" && h.playing) drawHud(h);
   frames++;
   if (frames % 6 === 0) watchSpeed(h.ms);
-  window.tortoise = h;
+  window.titan = h;
   if (frames === 12) {
     $("loading").classList.add("gone");
     setTimeout(() => ($("loading").hidden = true), 700);

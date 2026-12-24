@@ -16,12 +16,12 @@ const server = http.createServer((q, s) => {
   const p = await c.newPage();
   p.on("pageerror", (e) => console.log("page error:", e.message));
   await p.goto(`http://localhost:${server.address().port}/?quality=0`);
-  await p.waitForFunction(() => window.tortoise && document.getElementById("loading").hidden);
+  await p.waitForFunction(() => window.titan && document.getElementById("loading").hidden);
   await p.tap("#solo");
-  await p.waitForFunction(() => window.tortoise.tick > 62);
+  await p.waitForFunction(() => window.titan.tick > 62);
   const cdp = await c.newCDPSession(p);
   const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
-  const hud = () => p.evaluate(() => window.tortoise);
+  const hud = () => p.evaluate(() => window.titan);
   const sleep = (ms) => p.waitForTimeout(ms);
 
   const from = (await hud()).at;
@@ -43,13 +43,13 @@ const server = http.createServer((q, s) => {
   await sleep(300);
   let h = await hud();
   assert(h.skill_seconds > 0, "a flick casts");
-  await p.waitForFunction(() => window.tortoise.skill_seconds === 0 && !window.tortoise.heroes[0].respawn);
+  await p.waitForFunction(() => window.titan.skill_seconds === 0 && !window.titan.heroes[0].respawn);
   await p.touchscreen.tap(120, 420);
   await sleep(300);
   h = await hud();
   assert(h.skill_seconds > 0, "a tap casts");
   // Standing still for long gets a hero taken down, so wait until it is on its feet.
-  await p.waitForFunction(() => window.tortoise.skill_seconds === 0 && !window.tortoise.heroes[0].respawn);
+  await p.waitForFunction(() => window.titan.skill_seconds === 0 && !window.titan.heroes[0].respawn);
   await p.tap("#skill");
   await sleep(300);
   h = await hud();

@@ -34,7 +34,7 @@ export const UPGRADES = [
   ["Focus", "Skill ready 14% sooner"],
   ["Stronger", "Skill and ultimate +18%"],
   ["Drain", "Attacks heal you for 12% of their damage"],
-  ["Shepherd", "You push the tortoise 40% harder"],
+  ["Shepherd", "You push the Titan 40% harder"],
   ["Fury", "Fighting charges your ultimate 25% faster"],
 ];
 

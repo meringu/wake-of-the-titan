@@ -1,4 +1,4 @@
-//! Shove the Tortoise in the browser. The page around it (web/) has the menus, the touch controls, the sound and the
+//! Wake of the Titan in the browser. The page around it (web/) has the menus, the touch controls, the sound and the
 //! connections. This program has the rules and draws the island.
 
 mod creatures;

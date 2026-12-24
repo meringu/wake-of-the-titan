@@ -21,6 +21,6 @@ jobs:
         with:
           target_branch: gh-pages
           build_dir: dist
-          fqdn: shove-the-tortoise.henare.dev
+          fqdn: wake-of-the-titan.henare.dev
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

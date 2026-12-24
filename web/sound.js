@@ -1,11 +1,11 @@
 // All sounds are made here from tones and noise, so there are no sound files.
 let ctx, out, music, noise;
-let on = localStorage.getItem("shove-the-tortoise/sound") !== "off";
+let on = localStorage.getItem("wake-of-the-titan/sound") !== "off";
 
 export const isOn = () => on;
 export function setOn(v) {
   on = v;
-  localStorage.setItem("shove-the-tortoise/sound", v ? "on" : "off");
+  localStorage.setItem("wake-of-the-titan/sound", v ? "on" : "off");
   if (out) out.gain.setTargetAtTime(v ? 0.8 : 0, ctx.currentTime, 0.05);
 }
 
