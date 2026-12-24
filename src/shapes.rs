@@ -14,7 +14,7 @@ pub const fn rgb(hex: u32) -> Paint {
     // Close to the sRGB curve, and usable in constants.
     const fn part(v: u32) -> f32 {
         let c = (v & 255) as f32 / 255.0;
-        c * (c * (c * 0.305306011 + 0.682171111) + 0.012522878)
+        c * (c * (c * 0.305_306 + 0.682_171_1) + 0.012_522_878)
     }
     [part(hex >> 16), part(hex >> 8), part(hex), 0.0]
 }

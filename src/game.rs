@@ -58,6 +58,8 @@ pub struct Hud {
     leader: bool,
     desyncs: u32,
     tick: u32,
+    /// Where our hero stands, on the island's own axes.
+    at: [i32; 2],
     me: usize,
     ult: f32,
     skill: f32,
@@ -309,6 +311,7 @@ impl Game {
             leader: session.is_leader(),
             desyncs: session.desyncs,
             tick: s.tick,
+            at: [h.pos.x, h.pos.y],
             me,
             ult: h.ult as f32 / ULT_FULL as f32,
             skill: 1.0 - h.skill_cd as f32 / h.skill_every() as f32,

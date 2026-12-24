@@ -273,7 +273,9 @@ impl Session {
                 }
             }
             Msg::Frame { epoch, n, frame } => {
-                if epoch < self.epoch {
+                // After a broken connection both sides may lead. The later epoch wins, then the lower slot.
+                let both = self.leader == self.me && epoch == self.epoch && self.me < from;
+                if epoch < self.epoch || (both && self.state == State::Playing) {
                     self.send(from, &Msg::Stale { epoch: self.epoch });
                 } else if epoch > self.epoch || from != self.leader || n as usize > self.log.len() {
                     if self.state == State::Playing {
@@ -319,7 +321,7 @@ impl Session {
                     self.people[f] = true;
                     self.pending[f] = Input::default();
                     self.send(from, &Msg::Welcome { epoch: self.epoch, frames: self.log.clone() });
-                } else if self.leader != from && !matches!(self.state, State::Rejoining { .. }) {
+                } else if self.leader != self.me && self.leader != from && self.state == State::Playing {
                     // Someone else leads; that phone answers if the two are linked.
                     self.send(from, &Msg::Stale { epoch: 0 });
                 }
@@ -381,7 +383,8 @@ impl Session {
         }
         if now.saturating_sub(self.last_ping) >= 1_000 {
             self.last_ping = now;
-            self.send_all(&Msg::Ping);
+            let asking = matches!(self.state, State::Rejoining { .. });
+            self.send_all(if asking { &Msg::Rejoin } else { &Msg::Ping });
         }
         match self.state {
             State::Lost => {}

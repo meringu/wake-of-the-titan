@@ -393,9 +393,14 @@ progress {
   font-weight: 800;
 }
 
+#end th + th,
+#end td + td {
+  padding-left: 8px;
+}
+
 #end td {
   text-align: right;
-  padding: 5px 0;
+  padding-block: 5px;
   border-top: 1px solid var(--line);
 }
 

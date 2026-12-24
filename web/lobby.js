@@ -22,6 +22,7 @@ function localRoom(code) {
   const known = new Set();
   let onJoin, onLeave;
   const handlers = {};
+  let open = true;
   const meet = (id) => {
     if (known.has(id)) return;
     known.add(id);
@@ -40,10 +41,10 @@ function localRoom(code) {
     onLeave: (f) => (onLeave = f),
     channel: (name, f) => {
       handlers[name] = f;
-      return (data, to) => channel.postMessage({ from: me, to, name, data });
+      return (data, to) => open && channel.postMessage({ from: me, to, name, data });
     },
     relays: () => 1,
-    leave: () => (channel.postMessage({ from: me, bye: true }), channel.close()),
+    leave: () => ((open = false), channel.postMessage({ from: me, bye: true }), channel.close()),
   };
 }
 
@@ -66,6 +67,9 @@ async function realRoom(code) {
   };
 }
 
+/** The name of the game file changes with every version. Phones with different rules can't play together. */
+const VERSION = document.querySelector('link[href*="_bg.wasm"]')?.href.match(/([0-9a-f]{8,})_bg/)?.[1] ?? "";
+
 const KINDS = ["Ember", "Cairn", "Fern", "Gale"];
 
 /**
@@ -80,7 +84,7 @@ export class Lobby {
     lobby.events = events;
     lobby.token = token();
     lobby.hosting = hosting;
-    lobby.me = { token: lobby.token, name, hero };
+    lobby.me = { token: lobby.token, name, hero, version: VERSION };
     /** Peer id to token. */
     lobby.peers = new Map();
     lobby.level = 1;
@@ -130,6 +134,10 @@ export class Lobby {
   }
 
   hear(m, from) {
+    if (m.hello && m.hello.version !== VERSION) {
+      this.otherVersion = true;
+      return this.events.table();
+    }
     if (m.hello) {
       const again = this.peers.get(from) === m.hello.token;
       this.peers.set(from, m.hello.token);
@@ -137,6 +145,8 @@ export class Lobby {
       const slot = this.slotOf(from);
       if (this.table.match && slot >= 0 && !again) this.events.joined(slot);
     }
+    // A table only counts from someone who has said hello.
+    if (!this.peers.has(from)) return;
     if (m.table && !this.hosting) {
       const before = this.table.match;
       this.table = m.table;

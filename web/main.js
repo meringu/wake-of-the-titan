@@ -258,6 +258,7 @@ async function room(code, hosting) {
     let say = others ? `${others + 1} phones connected` : hosting ? "Waiting for friends to join" : "Looking for the room";
     if (!lobby.room.relays()) say = waited ? "Can't reach the servers that introduce phones to each other. Check the internet connection." : "Connecting";
     else if (!others && !hosting && waited) say = "Nobody found in this room. Check the letters, keep the room open on your friend's phone, and try Wi-Fi if one of you is on mobile data.";
+    if (lobby.otherVersion) say = "The phones have different versions of the game. Reload the page on both.";
     if (say !== last) $("net-status").textContent = last = say;
   }, 500);
 }
